@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Физикийн тооцоолуур — Хар самбар</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --slate:#1c2b26;
+    --slate-deep:#152019;
+    --chalk:#eee7d8;
+    --chalk-dim:#b9baa8;
+    --amber:#e0a340;
+    --dust-blue:#6f9c98;
+    --rust:#c15a3d;
+    --line: rgba(238,231,216,0.14);
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:
+      radial-gradient(ellipse at 20% -10%, rgba(111,156,152,0.10), transparent 55%),
+      radial-gradient(ellipse at 100% 110%, rgba(224,163,64,0.08), transparent 50%),
+      var(--slate);
+    background-attachment: fixed;
+    color:var(--chalk);
+    font-family:'Inter',sans-serif;
+    min-height:100vh;
+  }
+  /* faint chalk dust texture */
+  body::before{
+    content:"";
+    position:fixed; inset:0;
+    background-image:
+      radial-gradient(1px 1px at 10% 20%, rgba(238,231,216,0.05) 1px, transparent 1px),
+      radial-gradient(1px 1px at 80% 60%, rgba(238,231,216,0.04) 1px, transparent 1px),
+      radial-gradient(1px 1px at 40% 80%, rgba(238,231,216,0.05) 1px, transparent 1px),
+      radial-gradient(1px 1px at 65% 15%, rgba(238,231,216,0.04) 1px, transparent 1px);
+    background-size: 300px 300px;
+    pointer-events:none;
+    z-index:0;
+  }
+  .wrap{position:relative; z-index:1; max-width:1180px; margin:0 auto; padding:28px 20px 80px;}
+
+  header{
+    display:flex; align-items:baseline; justify-content:space-between;
+    border-bottom:1px solid var(--line);
+    padding-bottom:18px; margin-bottom:26px; flex-wrap:wrap; gap:10px;
+  }
+  header .brand{display:flex; align-items:baseline; gap:14px;}
+  header h1{
+    font-family:'Caveat', cursive; font-weight:700;
+    font-size:2.6rem; margin:0; color:var(--chalk); letter-spacing:0.5px;
+  }
+  header .sub{
+    font-family:'JetBrains Mono', monospace; font-size:0.72rem; color:var(--chalk-dim);
+    letter-spacing:0.12em; text-transform:uppercase;
+  }
+  header .tagline{
+    font-family:'JetBrains Mono', monospace; font-size:0.75rem; color:var(--dust-blue);
+  }
+
+  .layout{display:grid; grid-template-columns:220px 1fr; gap:26px;}
+  @media (max-width:820px){ .layout{grid-template-columns:1fr;} }
+
+  nav.categories{display:flex; flex-direction:column; gap:4px;}
+  nav.categories button{
+    all:unset; cursor:pointer;
+    font-family:'JetBrains Mono', monospace; font-size:0.82rem;
+    color:var(--chalk-dim);
+    padding:11px 12px; border-left:2px solid transparent;
+    transition:all .15s ease;
+    display:flex; justify-content:space-between; align-items:center;
+  }
+  nav.categories button .n{color:var(--chalk-dim); opacity:0.5; font-size:0.72rem;}
+  nav.categories button:hover{color:var(--chalk); border-left-color:var(--line);}
+  nav.categories button.active{
+    color:var(--amber); border-left-color:var(--amber);
+    background:linear-gradient(90deg, rgba(224,163,64,0.08), transparent);
+  }
+  nav.categories button.active .n{color:var(--amber); opacity:0.8;}
+
+  .panel-title{
+    font-family:'Caveat', cursive; font-weight:600; font-size:1.9rem;
+    color:var(--dust-blue); margin:0 0 4px 0;
+  }
+  .panel-desc{font-size:0.85rem; color:var(--chalk-dim); margin:0 0 20px 0;}
+
+  .cards{display:grid; grid-template-columns:repeat(auto-fill, minmax(310px,1fr)); gap:16px;}
+
+  .card{
+    border:1px solid var(--line);
+    border-radius:3px;
+    padding:18px 18px 16px;
+    background:rgba(238,231,216,0.02);
+    position:relative;
+  }
+  .card::before{
+    content:""; position:absolute; left:0; top:14px; bottom:14px; width:2px;
+    background:var(--amber); opacity:0.55;
+  }
+  .card h3{
+    margin:0 0 2px 2px; font-family:'JetBrains Mono',monospace; font-size:0.78rem;
+    letter-spacing:0.06em; color:var(--chalk); text-transform:uppercase;
+  }
+  .formula{
+    font-family:'Caveat', cursive; font-size:1.7rem; color:var(--amber);
+    margin:2px 0 14px 2px; letter-spacing:0.5px;
+  }
+  .row{display:flex; gap:8px; align-items:center; margin-bottom:8px;}
+  .row label{
+    width:90px; flex-shrink:0; font-family:'JetBrains Mono',monospace;
+    font-size:0.74rem; color:var(--chalk-dim);
+  }
+  .row select, .row input{
+    flex:1; background:var(--slate-deep); border:1px solid var(--line);
+    color:var(--chalk); border-radius:2px; padding:7px 9px;
+    font-family:'JetBrains Mono',monospace; font-size:0.85rem;
+  }
+  .row select:focus, .row input:focus{outline:1px solid var(--amber); border-color:var(--amber);}
+  .row input::placeholder{color:rgba(238,231,216,0.28);}
+  .solve-for{margin-bottom:12px;}
+  .solve-for label{width:auto; margin-right:8px;}
+
+  .result{
+    margin-top:12px; padding-top:12px; border-top:1px dashed var(--line);
+    min-height:20px;
+  }
+  .result .value{
+    font-family:'JetBrains Mono',monospace; font-size:1.15rem; color:var(--dust-blue);
+    font-weight:600;
+  }
+  .result .steps{
+    font-family:'JetBrains Mono',monospace; font-size:0.72rem; color:var(--chalk-dim);
+    margin-top:4px; line-height:1.5; white-space:pre-wrap;
+  }
+  .result .err{color:var(--rust); font-family:'JetBrains Mono',monospace; font-size:0.78rem;}
+
+  footer{
+    margin-top:50px; padding-top:16px; border-top:1px solid var(--line);
+    font-family:'JetBrains Mono',monospace; font-size:0.7rem; color:var(--chalk-dim);
+    text-align:center; letter-spacing:0.04em;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <h1>Хар самбар</h1>
+      <span class="sub">Physics Calculator</span>
+    </div>
+    <span class="tagline">томьёо ⟶ орлуулга ⟶ хариу</span>
+  </header>
+
+  <div class="layout">
+    <nav class="categories" id="catNav"></nav>
+    <main>
+      <h2 class="panel-title" id="panelTitle"></h2>
+      <p class="panel-desc" id="panelDesc"></p>
+      <div class="cards" id="cards"></div>
+    </main>
+  </div>
+
+  <footer>SI НЭГЖ АШИГЛАНА · g = 9.8 m/s² · бүх талбарыг бөглөх шаардлагагүй — ол хочтой утгаа сонго</footer>
+</div>
+
+<script>
+// ---- Formula definitions ----
+// Each formula: id, name(mn), tex-ish display, vars[{key,label,unit}], solve-for options,
+// compute(values, solveFor) -> {value, unit, steps}
+
+const categories = [
+  {
+    id:'kinematics', label:'Кинематик',
+    desc:'Хөдөлгөөний тэгшитгэлүүд — тогтмол хурдатгалтай хөдөлгөөн.',
+    formulas:[
+      {
+        id:'v_u_at', name:'Хурд ба хугацаа', tex:'v = u + a·t',
+        vars:[
+          {k:'v',label:'v (эцсийн хурд)',unit:'m/s'},
+          {k:'u',label:'u (эхний хурд)',unit:'m/s'},
+          {k:'a',label:'a (хурдатгал)',unit:'m/s²'},
+          {k:'t',label:'t (хугацаа)',unit:'s'},
+        ],
+        solve(vals, target){
+          const {v,u,a,t} = vals;
+          if(target==='v') return {value:u+a*t, unit:'m/s', steps:`v = u + a·t = ${u} + ${a}×${t}`};
+          if(target==='u') return {value:v-a*t, unit:'m/s', steps:`u = v − a·t = ${v} − ${a}×${t}`};
+          if(target==='a') return {value:(v-u)/t, unit:'m/s²', steps:`a = (v−u)/t = (${v}−${u})/${t}`};
+          if(target==='t') return {value:(v-u)/a, unit:'s', steps:`t = (v−u)/a = (${v}−${u})/${a}`};
+        }
+      },
+      {
+        id:'s_ut_at2', name:'Зам (шулуун хөдөлгөөн)', tex:'s = u·t + ½·a·t²',
+        vars:[
+          {k:'s',label:'s (зам)',unit:'m'},
+          {k:'u',label:'u (эхний хурд)',unit:'m/s'},
+          {k:'a',label:'a (хурдатгал)',unit:'m/s²'},
+          {k:'t',label:'t (хугацаа)',unit:'s'},
+        ],
+        solve(vals,target){
+          const {s,u,a,t}=vals;
+          if(target==='s') return {value:u*t+0.5*a*t*t, unit:'m', steps:`s = u·t + ½a·t² = ${u}×${t} + 0.5×${a}×${t}²`};
+          if(target==='a') return {value:2*(s-u*t)/(t*t), unit:'m/s²', steps:`a = 2(s−u·t)/t² = 2(${s}−${u}×${t})/${t}²`};
+          if(target==='u') return {value:(s-0.5*a*t*t)/t, unit:'m/s', steps:`u = (s − ½a·t²)/t`};
+          return {value:null, unit:'', steps:'t-г шууд олох боломжгүй (квадрат тэгшитгэл) — өөр хувьсагчаар шийд'};
+        }
+      },
+      {
+        id:'v2_u2_2as', name:'Хурд² ба зам', tex:'v² = u² + 2·a·s',
+        vars:[
+          {k:'v',label:'v (эцсийн хурд)',unit:'m/s'},
+          {k:'u',label:'u (эхний хурд)',unit:'m/s'},
+          {k:'a',label:'a (хурдатгал)',unit:'m/s²'},
+          {k:'s',label:'s (зам)',unit:'m'},
+        ],
+        solve(vals,target){
+          const {v,u,a,s}=vals;
+          if(target==='v') return {value:Math.sqrt(u*u+2*a*s), unit:'m/s', steps:`v = √(u²+2as) = √(${u}²+2×${a}×${s})`};
+          if(target==='u') return {value:Math.sqrt(Math.max(v*v-2*a*s,0)), unit:'m/s', steps:`u = √(v²−2as)`};
+          if(target==='a') return {value:(v*v-u*u)/(2*s), unit:'m/s²', steps:`a = (v²−u²)/2s`};
+          if(target==='s') return {value:(v*v-u*u)/(2*a), unit:'m', steps:`s = (v²−u²)/2a`};
+        }
+      },
+    ]
+  },
+  {
+    id:'dynamics', label:'Динамик',
+    desc:'Ньютоны хуулиуд, хүч, импульс.',
+    formulas:[
+      {
+        id:'f_ma', name:'Ньютоны 2-р хууль', tex:'F = m·a',
+        vars:[{k:'F',label:'F (хүч)',unit:'N'},{k:'m',label:'m (масс)',unit:'kg'},{k:'a',label:'a (хурдатгал)',unit:'m/s²'}],
+        solve(vals,target){
+          const {F,m,a}=vals;
+          if(target==='F') return {value:m*a, unit:'N', steps:`F = m×a = ${m}×${a}`};
+          if(target==='m') return {value:F/a, unit:'kg', steps:`m = F/a = ${F}/${a}`};
+          if(target==='a') return {value:F/m, unit:'m/s²', steps:`a = F/m = ${F}/${m}`};
+        }
+      },
+      {
+        id:'weight', name:'Жин', tex:'W = m·g',
+        vars:[{k:'W',label:'W (жин)',unit:'N'},{k:'m',label:'m (масс)',unit:'kg'}],
+        solve(vals,target){
+          const g=9.8, {W,m}=vals;
+          if(target==='W') return {value:m*g, unit:'N', steps:`W = m×g = ${m}×9.8`};
+          if(target==='m') return {value:W/g, unit:'kg', steps:`m = W/g = ${W}/9.8`};
+        }
+      },
+      {
+        id:'momentum', name:'Импульс', tex:'p = m·v',
+        vars:[{k:'p',label:'p (импульс)',unit:'kg·m/s'},{k:'m',label:'m (масс)',unit:'kg'},{k:'v',label:'v (хурд)',unit:'m/s'}],
+        solve(vals,target){
+          const {p,m,v}=vals;
+          if(target==='p') return {value:m*v, unit:'kg·m/s', steps:`p = m×v = ${m}×${v}`};
+          if(target==='m') return {value:p/v, unit:'kg', steps:`m = p/v = ${p}/${v}`};
+          if(target==='v') return {value:p/m, unit:'m/s', steps:`v = p/m = ${p}/${m}`};
+        }
+      },
+    ]
+  },
+  {
+    id:'energy', label:'Энерги, ажил',
+    desc:'Кинетик, потенциал энерги, ажил, чадал.',
+    formulas:[
+      {
+        id:'ke', name:'Кинетик энерги', tex:'KE = ½·m·v²',
+        vars:[{k:'KE',label:'KE (энерги)',unit:'J'},{k:'m',label:'m (масс)',unit:'kg'},{k:'v',label:'v (хурд)',unit:'m/s'}],
+        solve(vals,target){
+          const {KE,m,v}=vals;
+          if(target==='KE') return {value:0.5*m*v*v, unit:'J', steps:`KE = ½×m×v² = 0.5×${m}×${v}²`};
+          if(target==='m') return {value:2*KE/(v*v), unit:'kg', steps:`m = 2KE/v² = 2×${KE}/${v}²`};
+          if(target==='v') return {value:Math.sqrt(2*KE/m), unit:'m/s', steps:`v = √(2KE/m) = √(2×${KE}/${m})`};
+        }
+      },
+      {
+        id:'pe', name:'Потенциал энерги', tex:'PE = m·g·h',
+        vars:[{k:'PE',label:'PE (энерги)',unit:'J'},{k:'m',label:'m (масс)',unit:'kg'},{k:'h',label:'h (өндөр)',unit:'m'}],
+        solve(vals,target){
+          const g=9.8, {PE,m,h}=vals;
+          if(target==='PE') return {value:m*g*h, unit:'J', steps:`PE = m×g×h = ${m}×9.8×${h}`};
+          if(target==='m') return {value:PE/(g*h), unit:'kg', steps:`m = PE/(g×h) = ${PE}/(9.8×${h})`};
+          if(target==='h') return {value:PE/(g*m), unit:'m', steps:`h = PE/(g×m) = ${PE}/(9.8×${m})`};
+        }
+      },
+      {
+        id:'work', name:'Ажил', tex:'W = F·d',
+        vars:[{k:'W',label:'W (ажил)',unit:'J'},{k:'F',label:'F (хүч)',unit:'N'},{k:'d',label:'d (зай)',unit:'m'}],
+        solve(vals,target){
+          const {W,F,d}=vals;
+          if(target==='W') return {value:F*d, unit:'J', steps:`W = F×d = ${F}×${d}`};
+          if(target==='F') return {value:W/d, unit:'N', steps:`F = W/d = ${W}/${d}`};
+          if(target==='d') return {value:W/F, unit:'m', steps:`d = W/F = ${W}/${F}`};
+        }
+      },
+      {
+        id:'power', name:'Чадал', tex:'P = W / t',
+        vars:[{k:'P',label:'P (чадал)',unit:'W'},{k:'W',label:'W (ажил)',unit:'J'},{k:'t',label:'t (хугацаа)',unit:'s'}],
+        solve(vals,target){
+          const {P,W,t}=vals;
+          if(target==='P') return {value:W/t, unit:'W', steps:`P = W/t = ${W}/${t}`};
+          if(target==='W') return {value:P*t, unit:'J', steps:`W = P×t = ${P}×${t}`};
+          if(target==='t') return {value:W/P, unit:'s', steps:`t = W/P = ${W}/${P}`};
+        }
+      },
+    ]
+  },
+  {
+    id:'circuits', label:'Цахилгаан хэлхээ',
+    desc:'Омын хууль ба чадлын томьёо.',
+    formulas:[
+      {
+        id:'ohm', name:'Омын хууль', tex:'V = I·R',
+        vars:[{k:'V',label:'V (хүчдэл)',unit:'V'},{k:'I',label:'I (гүйдэл)',unit:'A'},{k:'R',label:'R (эсэргүүцэл)',unit:'Ω'}],
+        solve(vals,target){
+          const {V,I,R}=vals;
+          if(target==='V') return {value:I*R, unit:'V', steps:`V = I×R = ${I}×${R}`};
+          if(target==='I') return {value:V/R, unit:'A', steps:`I = V/R = ${V}/${R}`};
+          if(target==='R') return {value:V/I, unit:'Ω', steps:`R = V/I = ${V}/${I}`};
+        }
+      },
+      {
+        id:'elec_power', name:'Цахилгаан чадал', tex:'P = V·I',
+        vars:[{k:'P',label:'P (чадал)',unit:'W'},{k:'V',label:'V (хүчдэл)',unit:'V'},{k:'I',label:'I (гүйдэл)',unit:'A'}],
+        solve(vals,target){
+          const {P,V,I}=vals;
+          if(target==='P') return {value:V*I, unit:'W', steps:`P = V×I = ${V}×${I}`};
+          if(target==='V') return {value:P/I, unit:'V', steps:`V = P/I = ${P}/${I}`};
+          if(target==='I') return {value:P/V, unit:'A', steps:`I = P/V = ${P}/${V}`};
+        }
+      },
+    ]
+  },
+  {
+    id:'waves', label:'Долгион',
+    desc:'Давтамж, долгионы урт, түгэх хурд.',
+    formulas:[
+      {
+        id:'wave_speed', name:'Долгионы хурд', tex:'v = f·λ',
+        vars:[{k:'v',label:'v (хурд)',unit:'m/s'},{k:'f',label:'f (давтамж)',unit:'Hz'},{k:'lambda',label:'λ (урт)',unit:'m'}],
+        solve(vals,target){
+          const {v,f,lambda}=vals;
+          if(target==='v') return {value:f*lambda, unit:'m/s', steps:`v = f×λ = ${f}×${lambda}`};
+          if(target==='f') return {value:v/lambda, unit:'Hz', steps:`f = v/λ = ${v}/${lambda}`};
+          if(target==='lambda') return {value:v/f, unit:'m', steps:`λ = v/f = ${v}/${f}`};
+        }
+      },
+      {
+        id:'period_freq', name:'Үе ба давтамж', tex:'T = 1 / f',
+        vars:[{k:'T',label:'T (үе)',unit:'s'},{k:'f',label:'f (давтамж)',unit:'Hz'}],
+        solve(vals,target){
+          const {T,f}=vals;
+          if(target==='T') return {value:1/f, unit:'s', steps:`T = 1/f = 1/${f}`};
+          if(target==='f') return {value:1/T, unit:'Hz', steps:`f = 1/T = 1/${T}`};
+        }
+      },
+    ]
+  },
+];
+
+// ---- Rendering ----
+let activeCat = categories[0].id;
+
+function renderNav(){
+  const nav = document.getElementById('catNav');
+  nav.innerHTML = '';
+  categories.forEach((c,i)=>{
+    const btn = document.createElement('button');
+    btn.className = c.id === activeCat ? 'active' : '';
+    btn.innerHTML = `<span>${c.label}</span><span class="n">${String(i+1).padStart(2,'0')}</span>`;
+    btn.onclick = ()=>{ activeCat = c.id; renderNav(); renderPanel(); };
+    nav.appendChild(btn);
+  });
+}
+
+function renderPanel(){
+  const cat = categories.find(c=>c.id===activeCat);
+  document.getElementById('panelTitle').textContent = cat.label;
+  document.getElementById('panelDesc').textContent = cat.desc;
+  const cardsEl = document.getElementById('cards');
+  cardsEl.innerHTML = '';
+  cat.formulas.forEach(f=>{
+    const card = document.createElement('div');
+    card.className = 'card';
+
+    const solveOptions = f.vars.map(v=>`<option value="${v.k}">${v.k} олох</option>`).join('');
+
+    card.innerHTML = `
+      <h3>${f.name}</h3>
+      <div class="formula">${f.tex}</div>
+      <div class="row solve-for">
+        <label>Юуг олох вэ:</label>
+        <select data-role="target">${solveOptions}</select>
+      </div>
+      <div class="fields"></div>
+      <div class="result"><div class="value" data-role="value"></div><div class="steps" data-role="steps"></div></div>
+    `;
+
+    const fieldsEl = card.querySelector('.fields');
+    const targetSel = card.querySelector('[data-role="target"]');
+
+    function buildFields(){
+      fieldsEl.innerHTML = '';
+      const target = targetSel.value;
+      f.vars.filter(v=>v.k!==target).forEach(v=>{
+        const row = document.createElement('div');
+        row.className = 'row';
+        row.innerHTML = `<label>${v.label}</label><input type="number" step="any" data-key="${v.k}" placeholder="${v.unit}">`;
+        fieldsEl.appendChild(row);
+      });
+    }
+
+    function compute(){
+      const target = targetSel.value;
+      const inputs = fieldsEl.querySelectorAll('input');
+      const vals = {};
+      let allFilled = true;
+      inputs.forEach(inp=>{
+        const val = parseFloat(inp.value);
+        if(isNaN(val)) allFilled = false;
+        vals[inp.dataset.key] = val;
+      });
+      const valueEl = card.querySelector('[data-role="value"]');
+      const stepsEl = card.querySelector('[data-role="steps"]');
+      if(!allFilled){
+        valueEl.textContent = '';
+        stepsEl.textContent = '';
+        return;
+      }
+      try{
+        const out = f.solve(vals, target);
+        if(out.value===null || out.value===undefined || isNaN(out.value)){
+          valueEl.innerHTML = '';
+          stepsEl.innerHTML = `<span class="err">${out.steps || 'Шийдэл олдсонгүй'}</span>`;
+        } else {
+          valueEl.textContent = `${target} = ${round(out.value)} ${out.unit}`;
+          stepsEl.textContent = out.steps;
+        }
+      } catch(e){
+        valueEl.textContent = '';
+        stepsEl.innerHTML = `<span class="err">Тооцоолол алдаатай (0-ээр хуваасан байж болзошгүй)</span>`;
+      }
+    }
+
+    targetSel.addEventListener('change', ()=>{ buildFields(); compute(); });
+    fieldsEl.addEventListener('input', compute);
+
+    buildFields();
+    cardsEl.appendChild(card);
+  });
+}
+
+function round(n){
+  if(Math.abs(n) >= 1000 || (Math.abs(n) < 0.001 && n !== 0)) return n.toExponential(4);
+  return Math.round(n*10000)/10000;
+}
+
+renderNav();
+renderPanel();
+</script>
+</body>
+</html>
